@@ -18,6 +18,8 @@ COPY . .
 RUN uv sync --no-dev
 
 FROM python:3.11-slim
+LABEL maintainer="codescent" \
+      project="mariadb-mcp"
 
 WORKDIR /app
 ENV PATH="/app/.venv/bin:${PATH}"
@@ -25,6 +27,9 @@ ENV PATH="/app/.venv/bin:${PATH}"
 # Copy venv and app from builder
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/src /app/src
+
+# Fix venv python symlink (builder's uv python path doesn't exist in final stage)
+RUN ln -sf /usr/local/bin/python3 /app/.venv/bin/python
 
 EXPOSE 9001
 
