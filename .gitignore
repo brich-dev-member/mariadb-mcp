@@ -1,13 +1,30 @@
-# .gitignore
+# 환경 변수 (비밀 정보 — 커밋 금지)
+.env*
+!.env.example
+instances.json
+
+# Python
 .venv/
 __pycache__/
-logs/*
-src/logs/*
 *.pyc
 *.pyo
 *.pyd
-.env
+*.egg-info/
 uv.lock
+
+# 로그 (런타임 생성, 서버에만 존재)
+logs/
+
+# OS 시스템 생성 파일 (GitHub 공식 gitignore 템플릿 기반)
+# macOS
 .DS_Store
-.env
-.env
+._*
+.AppleDouble
+.LSOverride
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+[Dd]esktop.ini
+# Linux
+*~
+.directory
