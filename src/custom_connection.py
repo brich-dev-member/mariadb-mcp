@@ -63,18 +63,25 @@ class SafePool(Pool):
         Override fill_free_pool to use safe_connect instead of connect.
         
         This is the method that creates new connections for the pool.
+        Body mirrors asyncmy Pool.fill_free_pool (pool.pyx); keep it in sync
+        when bumping asyncmy. Requires asyncmy >= 0.2.13, which replaced the
+        Connection._reader StreamReader with the _stream_broken property.
         """
         # iterate over free connections and remove timeouted ones
         free_size = len(self._free)
         n = 0
         while n < free_size:
             conn = self._free[-1]
-            if conn._reader.at_eof() or conn._reader.exception():
+            if conn._stream_broken:
                 self._free.pop()
                 conn.close()
             elif self._recycle > -1 and self._loop.time() - conn.last_usage > self._recycle:
                 self._free.pop()
-                conn.close()
+                try:
+                    await conn.ensure_closed()
+                except Exception:
+                    # peer may already be gone; fall back to abrupt close
+                    conn.close()
             else:
                 self._free.rotate()
             n += 1
