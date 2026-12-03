@@ -24,6 +24,10 @@ else:
     ALLOWED_ORIGINS = ["http://localhost", "http://127.0.0.1", "http://*", "https://localhost", "https://127.0.0.1", "vscode-file://vscode-app"]
 
 MCP_CLIENT_TOKENS: Dict[str, str] = json.loads(os.getenv("MCP_CLIENT_TOKENS") or "{}")
+if not isinstance(MCP_CLIENT_TOKENS, dict) or not all(
+    isinstance(k, str) and isinstance(v, str) and v for k, v in MCP_CLIENT_TOKENS.items()
+):
+    raise ValueError("MCP_CLIENT_TOKENS must be a JSON object of name -> non-empty token string.")
 MCP_AUTH_REQUIRED = os.getenv("MCP_AUTH_REQUIRED", "false").lower() == "true"
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS")
