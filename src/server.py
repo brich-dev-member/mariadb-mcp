@@ -31,6 +31,7 @@ from fastmcp import FastMCP, Context
 
 # Import custom connection pool that disables MULTI_STATEMENTS
 from custom_connection import create_safe_pool
+from google_auth import build_google_auth, current_caller
 
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
@@ -53,7 +54,7 @@ class MariaDBServer:
     Manages the database connection pool.
     """
     def __init__(self, server_name="MariaDB_Server", autocommit=True):
-        self.mcp = FastMCP(server_name)
+        self.mcp = FastMCP(server_name, auth=build_google_auth())
         self.pools: Dict[str, asyncmy.Pool] = {}
         self.instance_configs: Dict[str, InstanceConfig] = {}
         self.default_instance: Optional[str] = None
@@ -205,7 +206,7 @@ class MariaDBServer:
              raise PermissionError("Operation forbidden: Server is in read-only mode.")
 
         resolved_instance = instance_name or self.default_instance
-        logger.info(f"Executing query (instance: {resolved_instance}, DB: {database or instance_db}): {sql[:100]}...")
+        logger.info(f"Executing query (caller: {current_caller()}, instance: {resolved_instance}, DB: {database or instance_db}): {sql[:100]}...")
         if params:
             logger.debug(f"Parameters: {params}")
 
