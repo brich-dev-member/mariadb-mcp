@@ -23,6 +23,9 @@ if ALLOWED_ORIGINS:
 else:
     ALLOWED_ORIGINS = ["http://localhost", "http://127.0.0.1", "http://*", "https://localhost", "https://127.0.0.1", "vscode-file://vscode-app"]
 
+MCP_CLIENT_TOKENS: Dict[str, str] = json.loads(os.getenv("MCP_CLIENT_TOKENS") or "{}")
+MCP_AUTH_REQUIRED = os.getenv("MCP_AUTH_REQUIRED", "false").lower() == "true"
+
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS")
 if ALLOWED_HOSTS:
     ALLOWED_HOSTS = ALLOWED_HOSTS.split(",")

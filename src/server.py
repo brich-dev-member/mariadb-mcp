@@ -13,6 +13,7 @@ from config import (
     DB_NAME,
     MCP_READ_ONLY, MCP_MAX_POOL_SIZE, EMBEDDING_PROVIDER,
     ALLOWED_ORIGINS, ALLOWED_HOSTS,
+    MCP_CLIENT_TOKENS, MCP_AUTH_REQUIRED,
     logger,
     InstanceConfig, load_instances,
 )
@@ -31,6 +32,7 @@ from fastmcp import FastMCP, Context
 
 # Import custom connection pool that disables MULTI_STATEMENTS
 from custom_connection import create_safe_pool
+from client_auth import ClientAuthMiddleware
 
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
@@ -945,7 +947,10 @@ class MariaDBServer:
                         allow_headers=["*"],
                     ),
                     Middleware(TrustedHostMiddleware, 
-                               allowed_hosts=ALLOWED_HOSTS)
+                               allowed_hosts=ALLOWED_HOSTS),
+                    Middleware(ClientAuthMiddleware,
+                               tokens=MCP_CLIENT_TOKENS,
+                               required=MCP_AUTH_REQUIRED),
                 ]
             if transport == "sse":
                 transport_kwargs = {"host": host, "port": port, "middleware": middleware}
